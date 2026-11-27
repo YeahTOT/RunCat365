@@ -24,7 +24,10 @@ Require(parsed.AnimationLoad(filtered) == 80);
 Require(parsed.AnimationLoad(filtered with { GpuUuids = ["GPU-33333333-3333-3333-3333-333333333333"] }) is null);
 Require(parsed.AnimationLoad(filtered with { AnimateWithGpu = false }) == 25.5);
 Require(parsed.SelectedGpus(filtered with { GpuUuids = null }).Count == 2);
-Require(parsed.AnimationLoad(filtered with { GpuUuids = null }) == 95);
+Require(parsed.AnimationLoad(filtered with { GpuUuids = null }) == 87.5);
+var idle = RemoteSnapshot.Parse(sample.Replace("95, 400", "0, 400"));
+Require(idle.AnimationLoad(filtered with { GpuUuids = [card.Uuid, "GPU-22222222-2222-2222-2222-222222222222"] }) == 40);
+Require(parsed.AnimationLoad(filtered with { GpuUuids = [card.Uuid, "GPU-33333333-3333-3333-3333-333333333333"] }) == 80);
 Require(parsed.SelectedGpus(filtered).Single().Index == 3);
 var reordered = RemoteSnapshot.Parse(sample.Replace("GPU 3,", "GPU 9,"));
 Require(reordered.SelectedGpus(filtered).Single().Index == 9);
@@ -76,6 +79,7 @@ else if (args.Length == 4 && args[0] == "--test-ssh")
         var onlyOne = host with { GpuUuids = [card.Uuid], AnimateWithGpu = true };
         Require(metrics.Gpus.Count == 2 && metrics.SelectedGpus(onlyOne).Single().Index == 3);
         Require(metrics.AnimationLoad(onlyOne) == 80);
+        Require(metrics.AnimationLoad(onlyOne with { GpuUuids = null }) == 87.5);
     }
     Console.WriteLine("OpenSSH integration passed");
 }

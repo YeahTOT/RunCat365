@@ -106,7 +106,7 @@ internal sealed record RemoteSnapshot(double Cpu, double Memory, double Disk, Ti
     {
         if (!profile.AnimateWithGpu) return Cpu;
         var selected = SelectedGpus(profile);
-        return selected.Count == 0 ? null : selected.Max(g => g.Load);
+        return selected.Count == 0 ? null : selected.Average(g => g.Load);
     }
 
     internal static RemoteSnapshot Parse(string output)

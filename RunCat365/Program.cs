@@ -489,7 +489,7 @@ namespace RunCat365
                 var selected = metrics.SelectedGpus(remote);
                 var animation = metrics.AnimationLoad(remote);
                 SetRemoteTooltip(remote, remote.AnimateWithGpu
-                    ? (animation is double load ? $"GPU {load:F1}%" : T("GPU 暂不可用", "GPU unavailable"))
+                    ? (animation is double load ? T($"GPU 平均 {load:F1}%", $"GPU avg {load:F1}%") : T("GPU 暂不可用", "GPU unavailable"))
                     : $"CPU {metrics.Cpu:F1}%");
                 var lines = new List<string>
                 {

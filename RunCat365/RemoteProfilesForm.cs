@@ -58,7 +58,7 @@ internal sealed class RemoteProfilesForm : Form
         AddRow(table, 4, T("端口（可选）", "Port (optional)"), port);
 
         allGpus.Text = T("显示全部 GPU", "Show all GPUs");
-        animateWithGpu.Text = T("用远端 GPU 驱动动画（取最高占用率）", "Animate using the busiest selected GPU");
+        animateWithGpu.Text = T("用远端 GPU 驱动动画（所选卡平均利用率）", "Animate using average selected GPU utilization");
         allGpus.CheckedChanged += (_, _) => gpuList.Enabled = !allGpus.Checked;
         var gpuOptions = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true };
         gpuOptions.Controls.Add(allGpus);
