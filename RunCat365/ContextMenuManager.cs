@@ -47,6 +47,7 @@ namespace RunCat365
             Action<TemperatureUnit> setTemperatureUnit,
             Func<bool> getLaunchAtStartup,
             Func<bool, bool> toggleLaunchAtStartup,
+            ToolStripMenuItem remoteMenu,
             Action openProjectPage,
             Action onExit
         )
@@ -195,6 +196,7 @@ namespace RunCat365
                 customRunnersMenu,
                 new ToolStripSeparator(),
                 settingsMenu,
+                remoteMenu,
                 informationMenu,
                 endlessGameMenu,
                 new ToolStripSeparator(),
