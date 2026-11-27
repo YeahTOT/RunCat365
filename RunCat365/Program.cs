@@ -486,7 +486,11 @@ namespace RunCat365
                 var metrics = await RemoteSsh.ReadAsync(remote, token);
                 if (token.IsCancellationRequested || exiting) return;
                 remoteFailures = 0;
-                SetRemoteTooltip(remote, $"CPU {metrics.Cpu:F1}%");
+                var selected = metrics.SelectedGpus(remote);
+                var animation = metrics.AnimationLoad(remote);
+                SetRemoteTooltip(remote, remote.AnimateWithGpu
+                    ? (animation is double load ? $"GPU {load:F1}%" : T("GPU 暂不可用", "GPU unavailable"))
+                    : $"CPU {metrics.Cpu:F1}%");
                 var lines = new List<string>
                 {
                     $"{remote.Name} ({remote.Host})",
@@ -496,16 +500,21 @@ namespace RunCat365
                     $"{T("运行时长", "Uptime")} {metrics.Uptime:d\\.hh\\:mm\\:ss}",
                     $"{T("更新于", "Updated")} {DateTime.Now:T}",
                 };
-                for (var i = 0; i < metrics.Gpus.Count; i++)
-                {
-                    var gpu = metrics.Gpus[i];
-                    lines.Add($"GPU {i}: {gpu.Load:F0}% · VRAM {gpu.UsedMiB}/{gpu.TotalMiB} MiB");
-                }
+                foreach (var gpu in selected)
+                    lines.Add($"GPU {gpu.Index}: {gpu.Load:F0}% · VRAM {gpu.UsedMiB}/{gpu.TotalMiB} MiB");
+                if (remote.GpuUuids is { } ids && selected.Count < ids.Length)
+                    lines.Add(T($"所选 GPU 有 {ids.Length - selected.Count} 张未返回数据",
+                        $"{ids.Length - selected.Count} selected GPU(s) unavailable"));
+                else if (remote.AnimateWithGpu && selected.Count == 0)
+                    lines.Add(T("GPU 暂不可用", "GPU unavailable"));
                 contextMenuManager.SetSystemInfoMenuText(string.Join("\n", lines));
-                var speed = Math.Max(1, (metrics.Cpu / 5) * fpsMaxLimit.GetRate());
                 animateTimer.Stop();
-                animateTimer.Interval = Math.Max(1, (int)(500 / speed));
-                animateTimer.Start();
+                if (animation is double currentLoad)
+                {
+                    var speed = Math.Max(1, (currentLoad / 5) * fpsMaxLimit.GetRate());
+                    animateTimer.Interval = Math.Max(1, (int)(500 / speed));
+                    animateTimer.Start();
+                }
             }
             catch (OperationCanceledException) when (token.IsCancellationRequested) { }
             catch (Exception e) when (e is IOException or InvalidDataException or TimeoutException or System.ComponentModel.Win32Exception)

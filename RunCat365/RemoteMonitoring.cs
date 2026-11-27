@@ -9,6 +9,9 @@ namespace RunCat365;
 
 internal sealed record RemoteProfile(Guid Id, string Name, string Host, string User, int? Port)
 {
+    public string[]? GpuUuids { get; init; }
+    public bool AnimateWithGpu { get; init; }
+
     internal static RemoteProfile Create(string name, string host, string user, string port, Guid? id = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
@@ -50,7 +53,11 @@ internal sealed class RemoteProfiles
             var state = JsonSerializer.Deserialize<State>(File.ReadAllText(path));
             if (state is null) return;
             var profiles = state.Items.Select(p => RemoteProfile.Create(p.Name, p.Host, p.User,
-                p.Port?.ToString(CultureInfo.InvariantCulture) ?? "", p.Id)).ToArray();
+                p.Port?.ToString(CultureInfo.InvariantCulture) ?? "", p.Id) with
+            {
+                GpuUuids = p.GpuUuids?.Where(RemoteGpu.IsUuid).Distinct(StringComparer.OrdinalIgnoreCase).Take(128).ToArray(),
+                AnimateWithGpu = p.AnimateWithGpu,
+            }).ToArray();
             if (profiles.Length > 100 || profiles.Select(p => p.Id).Distinct().Count() != profiles.Length)
                 throw new InvalidDataException("Invalid SSH profile list.");
             Items = profiles;
@@ -81,10 +88,27 @@ internal sealed class RemoteProfiles
     }
 }
 
-internal sealed record RemoteGpu(double Load, int UsedMiB, int TotalMiB);
+internal sealed record RemoteGpu(int Index, string Uuid, double Load, int UsedMiB, int TotalMiB)
+{
+    internal static bool IsUuid(string? value) => value is { Length: 40 } &&
+        value.StartsWith("GPU-", StringComparison.OrdinalIgnoreCase) &&
+        Guid.TryParseExact(value.AsSpan(4), "D", out _);
+}
 
 internal sealed record RemoteSnapshot(double Cpu, double Memory, double Disk, TimeSpan Uptime, IReadOnlyList<RemoteGpu> Gpus)
 {
+    internal IReadOnlyList<RemoteGpu> SelectedGpus(RemoteProfile profile) =>
+        profile.GpuUuids is null
+            ? Gpus
+            : Gpus.Where(g => profile.GpuUuids.Contains(g.Uuid, StringComparer.OrdinalIgnoreCase)).ToArray();
+
+    internal double? AnimationLoad(RemoteProfile profile)
+    {
+        if (!profile.AnimateWithGpu) return Cpu;
+        var selected = SelectedGpus(profile);
+        return selected.Count == 0 ? null : selected.Max(g => g.Load);
+    }
+
     internal static RemoteSnapshot Parse(string output)
     {
         var read = new Dictionary<string, double>(StringComparer.Ordinal);
@@ -98,11 +122,15 @@ internal sealed record RemoteSnapshot(double Cpu, double Memory, double Disk, Ti
             if (split[1] == "GPU")
             {
                 var gpu = split[2].Split(',', StringSplitOptions.TrimEntries);
-                if (gpu.Length == 3 && Number(gpu[0], out var load) && load is >= 0 and <= 100 &&
-                    int.TryParse(gpu[1], NumberStyles.None, CultureInfo.InvariantCulture, out var used) &&
-                    int.TryParse(gpu[2], NumberStyles.None, CultureInfo.InvariantCulture, out var total) &&
-                    total > 0 && used <= total && gpus.Count < 32)
-                    gpus.Add(new(load, used, total));
+                if (gpu.Length == 5 &&
+                    int.TryParse(gpu[0], NumberStyles.None, CultureInfo.InvariantCulture, out var index) &&
+                    RemoteGpu.IsUuid(gpu[1]) &&
+                    Number(gpu[2], out var load) && load is >= 0 and <= 100 &&
+                    int.TryParse(gpu[3], NumberStyles.None, CultureInfo.InvariantCulture, out var used) &&
+                    int.TryParse(gpu[4], NumberStyles.None, CultureInfo.InvariantCulture, out var total) &&
+                    total > 0 && used <= total && gpus.Count < 128 &&
+                    gpus.All(g => !string.Equals(g.Uuid, gpu[1], StringComparison.OrdinalIgnoreCase) && g.Index != index))
+                    gpus.Add(new(index, gpu[1], load, used, total));
             }
             else if (split[1] is "CPU" or "MEM" or "DISK" or "UP")
             {
@@ -140,7 +168,7 @@ internal static class RemoteSsh
         df -Pk / | awk 'NR==2 {sub(/%$/,"",$5); print "RC365 DISK " $5}'
         awk '{print "RC365 UP " $1}' /proc/uptime
         if command -v nvidia-smi >/dev/null 2>&1; then
-            timeout 4s nvidia-smi --query-gpu=utilization.gpu,memory.used,memory.total --format=csv,noheader,nounits 2>/dev/null |
+            timeout 4s nvidia-smi --query-gpu=index,uuid,utilization.gpu,memory.used,memory.total --format=csv,noheader,nounits 2>/dev/null |
                 awk 'NF {print "RC365 GPU " $0}' || :
         fi
         """;

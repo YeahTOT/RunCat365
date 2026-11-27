@@ -11,11 +11,24 @@ var sample = """
     RC365 MEM 50.0
     RC365 DISK 65
     RC365 UP 65000.23
-    RC365 GPU 80, 200, 1600
+    RC365 GPU 3, GPU-11111111-1111-1111-1111-111111111111, 80, 200, 1600
+    RC365 GPU 7, GPU-22222222-2222-2222-2222-222222222222, 95, 400, 1600
     """;
 var parsed = RemoteSnapshot.Parse(sample);
 Require(parsed.Cpu == 25.5 && parsed.Memory == 50 && parsed.Disk == 65 && parsed.Uptime.TotalSeconds > 65000);
-Require(parsed.Gpus.Single() == new RemoteGpu(80, 200, 1600));
+var card = new RemoteGpu(3, "GPU-11111111-1111-1111-1111-111111111111", 80, 200, 1600);
+Require(parsed.Gpus.First() == card);
+var filtered = RemoteProfile.Create("GPU selection", "server", "", "") with { GpuUuids = [card.Uuid], AnimateWithGpu = true };
+Require(parsed.SelectedGpus(filtered).Single() == card);
+Require(parsed.AnimationLoad(filtered) == 80);
+Require(parsed.AnimationLoad(filtered with { GpuUuids = ["GPU-33333333-3333-3333-3333-333333333333"] }) is null);
+Require(parsed.AnimationLoad(filtered with { AnimateWithGpu = false }) == 25.5);
+Require(parsed.SelectedGpus(filtered with { GpuUuids = null }).Count == 2);
+Require(parsed.AnimationLoad(filtered with { GpuUuids = null }) == 95);
+Require(parsed.SelectedGpus(filtered).Single().Index == 3);
+var reordered = RemoteSnapshot.Parse(sample.Replace("GPU 3,", "GPU 9,"));
+Require(reordered.SelectedGpus(filtered).Single().Index == 9);
+Require(reordered.AnimationLoad(filtered) == 80);
 Require(RemoteSnapshot.Parse(sample.Replace("RC365 GPU", "ignored")).Gpus.Count == 0);
 foreach (var bad in new[] { sample.Replace("25.5", "NaN"), sample.Replace("25.5", "900"), sample.Replace("RC365 CPU", "CPU"), sample + "\nRC365 CPU 30" })
 {
@@ -43,6 +56,9 @@ try
     var again = new RemoteProfiles(path);
     Require(again.Items.SequenceEqual(new[] { alias, direct }));
     Require(again.Active == direct);
+    again.Save([filtered], filtered.Id);
+    var selected = new RemoteProfiles(path).Active!;
+    Require(selected.GpuUuids!.SequenceEqual([card.Uuid]) && selected.AnimateWithGpu);
     again.Save([alias], null);
     Require(new RemoteProfiles(path).Active is null);
 }
@@ -55,6 +71,12 @@ else if (args.Length == 4 && args[0] == "--test-ssh")
     var host = RemoteProfile.Create("Integration fixture", args[1], "", args[2]);
     var metrics = await RemoteSsh.ReadAsync(host, CancellationToken.None, args[3]);
     Require(metrics is { Cpu: >= 0 and <= 100, Memory: >= 0 and <= 100, Disk: >= 0 and <= 100 });
+    if (Environment.GetEnvironmentVariable("RUNCAT_TEST_GPU_SAMPLE") == "1")
+    {
+        var onlyOne = host with { GpuUuids = [card.Uuid], AnimateWithGpu = true };
+        Require(metrics.Gpus.Count == 2 && metrics.SelectedGpus(onlyOne).Single().Index == 3);
+        Require(metrics.AnimationLoad(onlyOne) == 80);
+    }
     Console.WriteLine("OpenSSH integration passed");
 }
 else Console.WriteLine("Remote telemetry and profile tests passed");

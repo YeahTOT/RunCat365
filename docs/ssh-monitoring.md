@@ -9,3 +9,9 @@
 Profiles only store names, connection destinations and selection under the current Windows user's local application data. They are never checked into the repository. The fixed probe reads Linux /proc files and uses df and optional nvidia-smi.
 
 Build from source with .NET 9 and the Windows 26100 SDK targeting pack, or run the fork's SSH preview workflow. Use the original project's Apache-2.0 license terms when redistributing.
+
+## Monitor selected GPUs
+
+Open **Manage SSH servers** and select a profile. **Test connection** lists the host's NVIDIA GPUs. Turn off **Show all GPUs** and check the cards to display, then save. Each profile remembers its own GPU selection by NVIDIA UUID, while the menu displays the GPU's current index from nvidia-smi. Older profiles keep showing all GPUs and animating from CPU load until changed.
+
+**Animate using the busiest selected GPU** affects only that remote profile. It uses the highest current utilization of the visible GPUs, not VRAM usage. If none of the selected cards returns a sample, the cat pauses and the tooltip says GPU unavailable; it does not silently switch to CPU or an unselected card.
