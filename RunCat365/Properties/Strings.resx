@@ -300,4 +300,124 @@
   <data name="CustomRunner_PreviewSpeed" xml:space="preserve">
     <value>Preview Speed:</value>
   </data>
+  <data name="RemoteAddUpdate" xml:space="preserve">
+    <value>Add / update</value>
+  </data>
+  <data name="RemoteAuthFailed" xml:space="preserve">
+    <value>SSH key authentication failed. Check your SSH configuration or ssh-agent.</value>
+  </data>
+  <data name="RemoteCancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="RemoteConnected" xml:space="preserve">
+    <value>Connected</value>
+  </data>
+  <data name="RemoteConnecting" xml:space="preserve">
+    <value>Connecting…</value>
+  </data>
+  <data name="RemoteDisk" xml:space="preserve">
+    <value>Root filesystem</value>
+  </data>
+  <data name="RemoteDisplayName" xml:space="preserve">
+    <value>Display name</value>
+  </data>
+  <data name="RemoteHelp" xml:space="preserve">
+    <value>Leave user and port blank to use SSH config. Verify a new host's fingerprint in a terminal and set up a key or ssh-agent.</value>
+  </data>
+  <data name="RemoteHost" xml:space="preserve">
+    <value>SSH alias / host</value>
+  </data>
+  <data name="RemoteHostInvalid" xml:space="preserve">
+    <value>Enter an SSH alias, hostname or IP address (without @ or options).</value>
+  </data>
+  <data name="RemoteKeyChanged" xml:space="preserve">
+    <value>SSH host key changed. Verify the server fingerprint before reconnecting.</value>
+  </data>
+  <data name="RemoteKeyUntrusted" xml:space="preserve">
+    <value>SSH host key not trusted. Connect manually and verify its fingerprint.</value>
+  </data>
+  <data name="RemoteLocalReading" xml:space="preserve">
+    <value>Reading local metrics…</value>
+  </data>
+  <data name="RemoteLocalSampling" xml:space="preserve">
+    <value>This PC · Sampling…</value>
+  </data>
+  <data name="RemoteManageMenu" xml:space="preserve">
+    <value>Manage SSH servers…</value>
+  </data>
+  <data name="RemoteManageTitle" xml:space="preserve">
+    <value>Manage SSH servers</value>
+  </data>
+  <data name="RemoteMemory" xml:space="preserve">
+    <value>Memory</value>
+  </data>
+  <data name="RemoteMetricsIncomplete" xml:space="preserve">
+    <value>The host did not return all required Linux metrics.</value>
+  </data>
+  <data name="RemoteMetricsInvalid" xml:space="preserve">
+    <value>Invalid SSH metrics returned by the host.</value>
+  </data>
+  <data name="RemoteNameInvalid" xml:space="preserve">
+    <value>Use a short, single-line display name.</value>
+  </data>
+  <data name="RemoteNameRequired" xml:space="preserve">
+    <value>Enter a display name.</value>
+  </data>
+  <data name="RemoteNew" xml:space="preserve">
+    <value>New</value>
+  </data>
+  <data name="RemoteOffline" xml:space="preserve">
+    <value>Offline</value>
+  </data>
+  <data name="RemoteOpenSshMissing" xml:space="preserve">
+    <value>OpenSSH Client is not installed.</value>
+  </data>
+  <data name="RemoteOpenSshStartFailed" xml:space="preserve">
+    <value>Could not start OpenSSH.</value>
+  </data>
+  <data name="RemotePort" xml:space="preserve">
+    <value>Port (optional)</value>
+  </data>
+  <data name="RemotePortInvalid" xml:space="preserve">
+    <value>Port must be 1–65535.</value>
+  </data>
+  <data name="RemoteProbeFailed" xml:space="preserve">
+    <value>SSH connection or Linux probe failed.</value>
+  </data>
+  <data name="RemoteProfileLimit" xml:space="preserve">
+    <value>Save up to 100 SSH profiles.</value>
+  </data>
+  <data name="RemoteProfileReadFailed" xml:space="preserve">
+    <value>Could not read saved SSH profiles. The original file was left unchanged.</value>
+  </data>
+  <data name="RemoteRemove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="RemoteSave" xml:space="preserve">
+    <value>Save profiles</value>
+  </data>
+  <data name="RemoteServers" xml:space="preserve">
+    <value>Remote servers</value>
+  </data>
+  <data name="RemoteTest" xml:space="preserve">
+    <value>Test connection</value>
+  </data>
+  <data name="RemoteThisPc" xml:space="preserve">
+    <value>This PC</value>
+  </data>
+  <data name="RemoteTimeout" xml:space="preserve">
+    <value>SSH connection or sampling timed out.</value>
+  </data>
+  <data name="RemoteUpdated" xml:space="preserve">
+    <value>Updated</value>
+  </data>
+  <data name="RemoteUptime" xml:space="preserve">
+    <value>Uptime</value>
+  </data>
+  <data name="RemoteUser" xml:space="preserve">
+    <value>SSH user</value>
+  </data>
+  <data name="RemoteUserInvalid" xml:space="preserve">
+    <value>Enter the SSH username, or leave it blank to use SSH configuration.</value>
+  </data>
 </root>

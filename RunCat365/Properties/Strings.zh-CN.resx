@@ -300,4 +300,124 @@
   <data name="CustomRunner_PreviewSpeed" xml:space="preserve">
     <value>预览速度:</value>
   </data>
+  <data name="RemoteAddUpdate" xml:space="preserve">
+    <value>添加 / 更新</value>
+  </data>
+  <data name="RemoteAuthFailed" xml:space="preserve">
+    <value>SSH 密钥验证失败。请检查 SSH 配置或 ssh-agent。</value>
+  </data>
+  <data name="RemoteCancel" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="RemoteConnected" xml:space="preserve">
+    <value>连接成功</value>
+  </data>
+  <data name="RemoteConnecting" xml:space="preserve">
+    <value>正在连接…</value>
+  </data>
+  <data name="RemoteDisk" xml:space="preserve">
+    <value>根分区</value>
+  </data>
+  <data name="RemoteDisplayName" xml:space="preserve">
+    <value>显示名称</value>
+  </data>
+  <data name="RemoteHelp" xml:space="preserve">
+    <value>可留空用户名和端口以使用 SSH 配置。首次连接请在终端核对主机指纹，并配置密钥或 ssh-agent。</value>
+  </data>
+  <data name="RemoteHost" xml:space="preserve">
+    <value>SSH 别名 / 主机</value>
+  </data>
+  <data name="RemoteHostInvalid" xml:space="preserve">
+    <value>请输入 SSH 别名、主机名或 IP 地址，不带 @ 或命令选项。</value>
+  </data>
+  <data name="RemoteKeyChanged" xml:space="preserve">
+    <value>SSH 主机密钥已更改。请先核对服务器指纹再连接。</value>
+  </data>
+  <data name="RemoteKeyUntrusted" xml:space="preserve">
+    <value>SSH 主机密钥不受信任。请先手动连接并核对指纹。</value>
+  </data>
+  <data name="RemoteLocalReading" xml:space="preserve">
+    <value>正在读取本机指标…</value>
+  </data>
+  <data name="RemoteLocalSampling" xml:space="preserve">
+    <value>本机 · 正在采样…</value>
+  </data>
+  <data name="RemoteManageMenu" xml:space="preserve">
+    <value>管理 SSH 服务器…</value>
+  </data>
+  <data name="RemoteManageTitle" xml:space="preserve">
+    <value>管理 SSH 服务器</value>
+  </data>
+  <data name="RemoteMemory" xml:space="preserve">
+    <value>内存</value>
+  </data>
+  <data name="RemoteMetricsIncomplete" xml:space="preserve">
+    <value>主机未返回完整的 Linux 指标。</value>
+  </data>
+  <data name="RemoteMetricsInvalid" xml:space="preserve">
+    <value>主机返回的 SSH 指标无效。</value>
+  </data>
+  <data name="RemoteNameInvalid" xml:space="preserve">
+    <value>请输入简短的单行显示名称。</value>
+  </data>
+  <data name="RemoteNameRequired" xml:space="preserve">
+    <value>请输入显示名称。</value>
+  </data>
+  <data name="RemoteNew" xml:space="preserve">
+    <value>新增</value>
+  </data>
+  <data name="RemoteOffline" xml:space="preserve">
+    <value>离线</value>
+  </data>
+  <data name="RemoteOpenSshMissing" xml:space="preserve">
+    <value>未安装 OpenSSH 客户端。</value>
+  </data>
+  <data name="RemoteOpenSshStartFailed" xml:space="preserve">
+    <value>无法启动 OpenSSH。</value>
+  </data>
+  <data name="RemotePort" xml:space="preserve">
+    <value>端口（可选）</value>
+  </data>
+  <data name="RemotePortInvalid" xml:space="preserve">
+    <value>端口必须在 1 到 65535 之间。</value>
+  </data>
+  <data name="RemoteProbeFailed" xml:space="preserve">
+    <value>SSH 连接或 Linux 指标采集失败。</value>
+  </data>
+  <data name="RemoteProfileLimit" xml:space="preserve">
+    <value>最多可保存 100 个 SSH 配置。</value>
+  </data>
+  <data name="RemoteProfileReadFailed" xml:space="preserve">
+    <value>无法读取已保存的 SSH 配置，原文件未更改。</value>
+  </data>
+  <data name="RemoteRemove" xml:space="preserve">
+    <value>移除</value>
+  </data>
+  <data name="RemoteSave" xml:space="preserve">
+    <value>保存配置</value>
+  </data>
+  <data name="RemoteServers" xml:space="preserve">
+    <value>远程服务器</value>
+  </data>
+  <data name="RemoteTest" xml:space="preserve">
+    <value>测试连接</value>
+  </data>
+  <data name="RemoteThisPc" xml:space="preserve">
+    <value>本机</value>
+  </data>
+  <data name="RemoteTimeout" xml:space="preserve">
+    <value>SSH 连接或指标采集超时。</value>
+  </data>
+  <data name="RemoteUpdated" xml:space="preserve">
+    <value>更新于</value>
+  </data>
+  <data name="RemoteUptime" xml:space="preserve">
+    <value>运行时长</value>
+  </data>
+  <data name="RemoteUser" xml:space="preserve">
+    <value>SSH 用户名</value>
+  </data>
+  <data name="RemoteUserInvalid" xml:space="preserve">
+    <value>请输入 SSH 用户名，或留空使用 SSH 配置。</value>
+  </data>
 </root>

@@ -527,5 +527,246 @@ namespace RunCat365.Properties {
                 return ResourceManager.GetString("TemperatureUnit_Fahrenheit", resourceCulture);
             }
         }
+
+        internal static string RemoteAddUpdate {
+            get {
+                return ResourceManager.GetString("RemoteAddUpdate", resourceCulture);
+            }
+        }
+
+        internal static string RemoteAuthFailed {
+            get {
+                return ResourceManager.GetString("RemoteAuthFailed", resourceCulture);
+            }
+        }
+
+        internal static string RemoteCancel {
+            get {
+                return ResourceManager.GetString("RemoteCancel", resourceCulture);
+            }
+        }
+
+        internal static string RemoteConnected {
+            get {
+                return ResourceManager.GetString("RemoteConnected", resourceCulture);
+            }
+        }
+
+        internal static string RemoteConnecting {
+            get {
+                return ResourceManager.GetString("RemoteConnecting", resourceCulture);
+            }
+        }
+
+        internal static string RemoteDisk {
+            get {
+                return ResourceManager.GetString("RemoteDisk", resourceCulture);
+            }
+        }
+
+        internal static string RemoteDisplayName {
+            get {
+                return ResourceManager.GetString("RemoteDisplayName", resourceCulture);
+            }
+        }
+
+        internal static string RemoteHelp {
+            get {
+                return ResourceManager.GetString("RemoteHelp", resourceCulture);
+            }
+        }
+
+        internal static string RemoteHost {
+            get {
+                return ResourceManager.GetString("RemoteHost", resourceCulture);
+            }
+        }
+
+        internal static string RemoteHostInvalid {
+            get {
+                return ResourceManager.GetString("RemoteHostInvalid", resourceCulture);
+            }
+        }
+
+        internal static string RemoteKeyChanged {
+            get {
+                return ResourceManager.GetString("RemoteKeyChanged", resourceCulture);
+            }
+        }
+
+        internal static string RemoteKeyUntrusted {
+            get {
+                return ResourceManager.GetString("RemoteKeyUntrusted", resourceCulture);
+            }
+        }
+
+        internal static string RemoteLocalReading {
+            get {
+                return ResourceManager.GetString("RemoteLocalReading", resourceCulture);
+            }
+        }
+
+        internal static string RemoteLocalSampling {
+            get {
+                return ResourceManager.GetString("RemoteLocalSampling", resourceCulture);
+            }
+        }
+
+        internal static string RemoteManageMenu {
+            get {
+                return ResourceManager.GetString("RemoteManageMenu", resourceCulture);
+            }
+        }
+
+        internal static string RemoteManageTitle {
+            get {
+                return ResourceManager.GetString("RemoteManageTitle", resourceCulture);
+            }
+        }
+
+        internal static string RemoteMemory {
+            get {
+                return ResourceManager.GetString("RemoteMemory", resourceCulture);
+            }
+        }
+
+        internal static string RemoteMetricsIncomplete {
+            get {
+                return ResourceManager.GetString("RemoteMetricsIncomplete", resourceCulture);
+            }
+        }
+
+        internal static string RemoteMetricsInvalid {
+            get {
+                return ResourceManager.GetString("RemoteMetricsInvalid", resourceCulture);
+            }
+        }
+
+        internal static string RemoteNameInvalid {
+            get {
+                return ResourceManager.GetString("RemoteNameInvalid", resourceCulture);
+            }
+        }
+
+        internal static string RemoteNameRequired {
+            get {
+                return ResourceManager.GetString("RemoteNameRequired", resourceCulture);
+            }
+        }
+
+        internal static string RemoteNew {
+            get {
+                return ResourceManager.GetString("RemoteNew", resourceCulture);
+            }
+        }
+
+        internal static string RemoteOffline {
+            get {
+                return ResourceManager.GetString("RemoteOffline", resourceCulture);
+            }
+        }
+
+        internal static string RemoteOpenSshMissing {
+            get {
+                return ResourceManager.GetString("RemoteOpenSshMissing", resourceCulture);
+            }
+        }
+
+        internal static string RemoteOpenSshStartFailed {
+            get {
+                return ResourceManager.GetString("RemoteOpenSshStartFailed", resourceCulture);
+            }
+        }
+
+        internal static string RemotePort {
+            get {
+                return ResourceManager.GetString("RemotePort", resourceCulture);
+            }
+        }
+
+        internal static string RemotePortInvalid {
+            get {
+                return ResourceManager.GetString("RemotePortInvalid", resourceCulture);
+            }
+        }
+
+        internal static string RemoteProbeFailed {
+            get {
+                return ResourceManager.GetString("RemoteProbeFailed", resourceCulture);
+            }
+        }
+
+        internal static string RemoteProfileLimit {
+            get {
+                return ResourceManager.GetString("RemoteProfileLimit", resourceCulture);
+            }
+        }
+
+        internal static string RemoteProfileReadFailed {
+            get {
+                return ResourceManager.GetString("RemoteProfileReadFailed", resourceCulture);
+            }
+        }
+
+        internal static string RemoteRemove {
+            get {
+                return ResourceManager.GetString("RemoteRemove", resourceCulture);
+            }
+        }
+
+        internal static string RemoteSave {
+            get {
+                return ResourceManager.GetString("RemoteSave", resourceCulture);
+            }
+        }
+
+        internal static string RemoteServers {
+            get {
+                return ResourceManager.GetString("RemoteServers", resourceCulture);
+            }
+        }
+
+        internal static string RemoteTest {
+            get {
+                return ResourceManager.GetString("RemoteTest", resourceCulture);
+            }
+        }
+
+        internal static string RemoteThisPc {
+            get {
+                return ResourceManager.GetString("RemoteThisPc", resourceCulture);
+            }
+        }
+
+        internal static string RemoteTimeout {
+            get {
+                return ResourceManager.GetString("RemoteTimeout", resourceCulture);
+            }
+        }
+
+        internal static string RemoteUpdated {
+            get {
+                return ResourceManager.GetString("RemoteUpdated", resourceCulture);
+            }
+        }
+
+        internal static string RemoteUptime {
+            get {
+                return ResourceManager.GetString("RemoteUptime", resourceCulture);
+            }
+        }
+
+        internal static string RemoteUser {
+            get {
+                return ResourceManager.GetString("RemoteUser", resourceCulture);
+            }
+        }
+
+        internal static string RemoteUserInvalid {
+            get {
+                return ResourceManager.GetString("RemoteUserInvalid", resourceCulture);
+            }
+        }
+
     }
 }

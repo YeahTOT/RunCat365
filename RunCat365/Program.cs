@@ -73,6 +73,12 @@ namespace RunCat365
         private string? customRunnerName;
         private int fetchCounter = 5;
         private bool isFetching;
+        private readonly RemoteProfiles remoteProfiles = new();
+        private CancellationTokenSource remoteSelection = new();
+        private bool remoteBusy;
+        private bool exiting;
+        private long nextRemotePoll;
+        private int remoteFailures;
 
         public RunCat365ApplicationContext()
         {
@@ -118,6 +124,7 @@ namespace RunCat365
                 u => ChangeTemperatureUnit(u),
                 () => launchAtStartupManager.GetStartup(),
                 s => launchAtStartupManager.ToggleStartup(s),
+                CreateRemoteMenu(),
                 () => OpenProjectPage(),
                 () => Application.Exit()
             );
@@ -141,7 +148,9 @@ namespace RunCat365
             fetchTimer.Tick += new EventHandler(FetchTick);
             fetchTimer.Start();
 
-            ShowBalloonTipIfNeeded();
+            if (remoteProfiles.Active is { } remote)
+                ShowRemoteWaiting(remote, Strings.RemoteConnecting);
+            else ShowBalloonTipIfNeeded();
         }
 
         private static Theme GetSystemTheme()
@@ -345,6 +354,12 @@ namespace RunCat365
 
         private async void FetchTick(object? sender, EventArgs e)
         {
+            if (exiting) return;
+            if (remoteProfiles.Active is { } remote)
+            {
+                if (!remoteBusy && Stopwatch.GetTimestamp() >= nextRemotePoll) await ReadRemote(remote);
+                return;
+            }
             if (isFetching) return;
             isFetching = true;
             try
@@ -363,7 +378,7 @@ namespace RunCat365
                     return true;
                 });
 
-                if (!doHeavySlice) return;
+                if (!doHeavySlice || exiting || remoteProfiles.Active is not null) return;
 
                 var interval = FetchSystemInfo();
                 animateTimer.Stop();
@@ -380,10 +395,138 @@ namespace RunCat365
             }
         }
 
+        private ToolStripMenuItem CreateRemoteMenu()
+        {
+            var menu = new CustomToolStripMenuItem(Strings.RemoteServers);
+            menu.DropDownItems.Add(new ToolStripMenuItem(Strings.RemoteThisPc));
+            menu.DropDownOpening += (_, _) =>
+            {
+                foreach (var old in menu.DropDownItems.Cast<ToolStripItem>().ToArray()) old.Dispose();
+                var local = new CustomToolStripMenuItem(Strings.RemoteThisPc) { Checked = remoteProfiles.Active is null };
+                local.Click += (_, _) => SaveRemoteSelection(remoteProfiles.Items, null);
+                menu.DropDownItems.Add(local);
+                foreach (var profile in remoteProfiles.Items)
+                {
+                    var server = new CustomToolStripMenuItem(profile.Name.Replace("&", "&&"))
+                    {
+                        Checked = remoteProfiles.Active?.Id == profile.Id,
+                    };
+                    server.Click += (_, _) => SaveRemoteSelection(remoteProfiles.Items, profile.Id);
+                    menu.DropDownItems.Add(server);
+                }
+                menu.DropDownItems.Add(new ToolStripSeparator());
+                var edit = new CustomToolStripMenuItem(Strings.RemoteManageMenu);
+                edit.Click += (_, _) =>
+                {
+                    if (remoteProfiles.LoadError is string problem) { ShowRemoteError(problem); return; }
+                    using var form = new RemoteProfilesForm(remoteProfiles.Items);
+                    if (form.ShowDialog() == DialogResult.OK)
+                        SaveRemoteSelection(form.Profiles, remoteProfiles.Active?.Id);
+                };
+                menu.DropDownItems.Add(edit);
+            };
+            return menu;
+        }
+
+        private static void ShowRemoteError(string message) =>
+            MessageBox.Show(message, Strings.RemoteServers, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+
+        private void SaveRemoteSelection(IEnumerable<RemoteProfile> items, Guid? id)
+        {
+            try { remoteProfiles.Save(items, id); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                ShowRemoteError(e.Message);
+                return;
+            }
+
+            remoteSelection.Cancel();
+            remoteSelection.Dispose();
+            remoteSelection = new();
+            nextRemotePoll = 0;
+            remoteFailures = 0;
+            if (remoteProfiles.Active is { } remote)
+                ShowRemoteWaiting(remote, Strings.RemoteConnecting);
+            else
+            {
+                fetchCounter = FETCH_COUNTER_SIZE;
+                contextMenuManager.SetNotifyIconText(Strings.RemoteLocalSampling);
+                contextMenuManager.SetSystemInfoMenuText(Strings.RemoteLocalReading);
+                animateTimer.Start();
+                FetchTick(null, EventArgs.Empty);
+            }
+        }
+
+        private void SetRemoteTooltip(RemoteProfile remote, string status)
+        {
+            var name = remote.Name;
+            var available = 63 - status.Length - 3;
+            if (name.Length > available)
+                name = name[..(char.IsHighSurrogate(name[available - 2]) ? available - 2 : available - 1)] + "…";
+            contextMenuManager.SetNotifyIconText($"{name} · {status}");
+        }
+
+        private void ShowRemoteWaiting(RemoteProfile remote, string message, string? detail = null)
+        {
+            animateTimer.Stop();
+            SetRemoteTooltip(remote, message);
+            contextMenuManager.SetSystemInfoMenuText(detail is null
+                ? $"{remote.Name} · {message}"
+                : $"{remote.Name} · {message}\n{detail}");
+        }
+
+        private async Task ReadRemote(RemoteProfile remote)
+        {
+            var token = remoteSelection.Token;
+            remoteBusy = true;
+            try
+            {
+                var metrics = await RemoteSsh.ReadAsync(remote, token);
+                if (token.IsCancellationRequested || exiting) return;
+                remoteFailures = 0;
+                SetRemoteTooltip(remote, $"CPU {metrics.Cpu:F1}%");
+                var lines = new List<string>
+                {
+                    $"{remote.Name} ({remote.Host})",
+                    $"CPU {metrics.Cpu:F1}%",
+                    $"{Strings.RemoteMemory} {metrics.Memory:F1}%",
+                    $"{Strings.RemoteDisk} {metrics.Disk:F0}%",
+                    $"{Strings.RemoteUptime} {metrics.Uptime:d\\.hh\\:mm\\:ss}",
+                    $"{Strings.RemoteUpdated} {DateTime.Now:T}",
+                };
+                for (var i = 0; i < metrics.Gpus.Count; i++)
+                {
+                    var gpu = metrics.Gpus[i];
+                    lines.Add($"GPU {i}: {gpu.Load:F0}% · VRAM {gpu.UsedMiB}/{gpu.TotalMiB} MiB");
+                }
+                contextMenuManager.SetSystemInfoMenuText(string.Join("\n", lines));
+                var speed = Math.Max(1, (metrics.Cpu / 5) * fpsMaxLimit.GetRate());
+                animateTimer.Stop();
+                animateTimer.Interval = Math.Max(1, (int)(500 / speed));
+                animateTimer.Start();
+            }
+            catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+            catch (Exception e) when (e is IOException or InvalidDataException or TimeoutException or System.ComponentModel.Win32Exception)
+            {
+                if (token.IsCancellationRequested || exiting) return;
+                remoteFailures = Math.Min(3, remoteFailures + 1);
+                ShowRemoteWaiting(remote, Strings.RemoteOffline, e.Message);
+            }
+            finally
+            {
+                if (!token.IsCancellationRequested && !exiting)
+                    nextRemotePoll = Stopwatch.GetTimestamp() + Stopwatch.Frequency * (remoteFailures == 0 ? 10 : 10 * (1 << remoteFailures));
+                remoteBusy = false;
+            }
+        }
+
         protected override void Dispose(bool disposing)
         {
             if (disposing)
             {
+                exiting = true;
+                remoteSelection.Cancel();
+                remoteSelection.Dispose();
                 SystemEvents.UserPreferenceChanged -= UserPreferenceChanged;
 
                 animateTimer?.Stop();
